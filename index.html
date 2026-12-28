@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حاسبة المعدل - جامعة الجيلالي بونعامة كلية الحقوق</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.2/confetti.browser.min.js"></script>
+<style>
+:root{--bg:#dfe9ff;--text:#10204a;--text-secondary:#46557d;--primary-color:#2149b8;--success-color:#047857;--danger-color:#c81e3a;--glass:rgba(255,255,255,.38);--edge:rgba(255,255,255,.8);--b1:#7cc4ff;--b2:#ffc56e;--b3:#c9a7ff}
+body.dark-mode{--bg:#070b1f;--text:#f1f4ff;--text-secondary:#b4bfe3;--primary-color:#8fb4ff;--success-color:#4ade9f;--danger-color:#ff7b8e;--glass:rgba(40,52,104,.34);--edge:rgba(190,205,255,.24);--b1:#2440b8;--b2:#6b2f9e;--b3:#0f6f8f}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Cairo,sans-serif}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);min-height:100vh;transition:background .7s,color .5s;overflow-x:hidden;padding:90px 16px 24px}
+.blob{position:fixed;width:62vmax;height:62vmax;border-radius:50%;background:radial-gradient(circle,var(--b1) 0,transparent 66%);z-index:-1;top:-20vmax;right:-18vmax;animation:drift 16s ease-in-out infinite alternate;pointer-events:none}
+.blob.two{--b1:var(--b2);top:auto;right:auto;bottom:-22vmax;left:-18vmax;animation-delay:-7s}.blob.three{--b1:var(--b3);top:30%;left:25%;right:auto;animation-delay:-12s}
+@keyframes drift{to{transform:translate(9vw,8vh) scale(1.18)}}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.22),transparent 45%),var(--glass);backdrop-filter:blur(18px) saturate(190%);-webkit-backdrop-filter:blur(18px) saturate(190%);border:1px solid var(--edge);border-radius:32px;box-shadow:inset 1px 1px 1px var(--edge),inset -1px -1px 8px rgba(255,255,255,.18),0 18px 40px -18px rgba(15,30,90,.35);position:relative}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(220px circle at var(--x,-300px) var(--y,-300px),rgba(255,255,255,.28),transparent 70%)}
+main,.footer{max-width:900px;margin:0 auto}
+.hero-card{max-width:640px;margin:0 auto;padding:36px 22px;text-align:center}
+.logo-wrapper{width:96px;height:96px;margin:0 auto 18px;border-radius:30px;display:grid;place-items:center;font-size:2.6rem;color:#fff;background:linear-gradient(145deg,#5b8cff,#2149b8);box-shadow:inset 2px 2px 6px #ffffff90,0 14px 28px -10px #2149b8}
+h1{font-size:clamp(1.4rem,5vw,2.1rem);font-weight:900;line-height:1.5}.uni-details{display:grid;gap:6px;margin:12px 0 28px;color:var(--text-secondary);font-weight:700}
+.specialty-badge,.badge{display:inline-block;border:1px solid var(--edge);background:var(--glass);border-radius:99px;padding:4px 14px}
+.cta-btn,.action-btn,.back{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid #ffffff66;border-radius:99px;padding:14px 28px;font-weight:800;font-size:1.05rem;cursor:pointer;text-decoration:none;color:#fff;background:linear-gradient(145deg,#4f7dff,#1e3fae);box-shadow:inset 1px 2px 4px #ffffff70,0 12px 24px -12px #1e3fae;transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+.btn-reset,.back{background:var(--glass);color:var(--text)}a:hover,.action-btn:hover{transform:translateY(-3px)}.action-btn:active,.cta-btn:active,.step-btn:active{transform:scale(.93)}
+:focus-visible{outline:3px solid var(--primary-color);outline-offset:3px}
+.page-header{text-align:center;margin-bottom:22px}.back{padding:8px 20px;margin-bottom:14px}.page-subtitle{color:var(--text-secondary)}
+.subjects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.subject-card{padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.subject-name{font-size:1.05rem;display:flex;gap:8px;align-items:center}.badges-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px;font-size:.75rem}
+.input-group{margin-top:10px}.input-label{display:flex;justify-content:space-between;font-size:.82rem;font-weight:700;color:var(--text-secondary);margin-bottom:5px}
+.stepper-control{display:flex;gap:6px;background:var(--glass);border:1px solid var(--edge);border-radius:99px;padding:4px}
+.step-btn{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--edge);background:var(--glass);color:var(--text);font-size:1.3rem;cursor:pointer;position:relative;z-index:1}
+.grade-input{flex:1;min-width:0;text-align:center;border:0;background:transparent;color:var(--text);font-weight:800;font-size:1rem;position:relative;z-index:1}
+.card-footer{display:flex;justify-content:space-between;font-weight:800;border-top:1px solid var(--edge);padding-top:10px}.subject-avg-value{color:var(--primary-color)}
+.subject-card.error-highlight{border-color:var(--danger-color);animation:shake .4s 2}@keyframes shake{50%{transform:translateX(8px)}}
+.alert-toast{display:none;gap:10px;justify-content:center;align-items:center;margin-top:16px;padding:12px;border-radius:99px;color:var(--danger-color);border:1px solid;font-weight:800;background:var(--glass)}
+.actions-wrapper{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:24px 0}
+.result-section{display:none;text-align:center;padding:28px 18px;margin-bottom:24px}.result-section.pass{border-color:var(--success-color)}.result-section.fail{border-color:var(--danger-color)}
+.result-status-badge{font-size:1.4rem;font-weight:900}.pass .result-status-badge,.pass .final-gpa-number{color:var(--success-color)}.fail .result-status-badge,.fail .final-gpa-number{color:var(--danger-color)}
+#cheer{font-weight:700;line-height:1.8;max-width:46ch;margin:8px auto}.final-gpa-number{font-size:clamp(3.4rem,15vw,5.5rem);font-weight:900;line-height:1.3}.pop{animation:pop .7s cubic-bezier(.3,1.7,.5,1)}@keyframes pop{from{transform:scale(.6);opacity:0}}
+.result-details-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}.detail-box{background:var(--glass);border:1px solid var(--edge);border-radius:20px;padding:12px}.detail-label{font-size:.8rem;color:var(--text-secondary)}.detail-val{font-size:1.3rem;font-weight:900}
+.footer{margin-top:28px;padding:22px;text-align:center;font-size:.9rem}.social-links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:12px 0 18px}.social-item{display:inline-flex;gap:8px;align-items:center;padding:8px 18px;border-radius:99px;border:1px solid var(--edge);background:var(--glass);color:var(--text);text-decoration:none;position:relative;z-index:1}
+.sw{position:fixed;top:16px;left:16px;z-index:20;width:104px;height:50px;border-radius:99px;border:2px solid #ffffffb0;cursor:pointer;overflow:hidden;direction:ltr;background:linear-gradient(#58b7ff,#bfe6ff);box-shadow:inset 0 4px 10px #0004,0 8px 20px -8px #0008;transition:background .7s}
+.knob{position:absolute;top:4px;left:4px;width:38px;height:38px;border-radius:50%;background:#ffd23f;overflow:hidden;box-shadow:0 0 0 7px #ffffff38,0 0 0 14px #ffffff20,inset -3px -3px 7px #e58e00;transition:.7s cubic-bezier(.5,1.6,.4,1)}
+.knob i{position:absolute;border-radius:50%;background:#9aa6c4;opacity:0;transition:.5s}.knob i:nth-child(1){width:11px;height:11px;top:7px;left:9px}.knob i:nth-child(2){width:8px;height:8px;top:22px;left:19px}.knob i:nth-child(3){width:6px;height:6px;top:11px;left:25px}
+.cloud{position:absolute;right:8px;bottom:-9px;width:44px;height:20px;border-radius:99px;background:#fff;box-shadow:-18px 5px 0 #ffffffb0,8px -9px 0 -2px #fff;transition:.6s}
+.stars{position:absolute;left:16px;top:10px;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:14px 6px #fff,30px -2px #fff,6px 20px #fff,24px 22px 0 1px #fff;opacity:0;transform:translateY(-30px);transition:.6s}
+.dark-mode .sw{background:linear-gradient(#0b1033,#2b3470)}.dark-mode .knob{transform:translateX(54px) rotate(360deg);background:#e4e9f7;box-shadow:0 0 0 7px #ffffff18,0 0 0 14px #ffffff0d,inset -4px -4px 8px #8793b5}.dark-mode .knob i{opacity:1}.dark-mode .cloud{transform:translateY(34px)}.dark-mode .stars{opacity:1;transform:none}
+.hook{position:fixed;top:74px;left:16px;z-index:19;padding:6px 16px;border-radius:99px;font-weight:800;direction:ltr;animation:hook 2.8s forwards;pointer-events:none}@keyframes hook{0%{opacity:0;transform:translateY(-8px)}12%,75%{opacity:1;transform:none}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}.hook{display:none}}
+</style>
+</head>
+<body>
+<div class="blob"></div><div class="blob two"></div><div class="blob three"></div>
+<button type="button" class="sw" id="themeToggle" role="switch" aria-label="الوضع الليلي"><span class="stars"></span><span class="cloud"></span><span class="knob"><i></i><i></i><i></i></span></button>
+<div class="hook glass">One toggle. Two moods.</div>
+<main>
+<div id="home"><section class="hero-card glass">
+            <div class="logo-wrapper">
+                <i class="fa-solid fa-scale-balanced"></i>
+            </div>
+            
+            <h1 class="hero-title">حاسبة المعدل الجامعي</h1>
+            
+            <div class="uni-details">
+                <p class="uni-name">جامعة الجيلالي بونعامة - خميس مليانة</p>
+                <p class="faculty-name">كلية الحقوق والعلوم السياسية</p>
+                <div>
+                    <span class="specialty-badge">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        السنة الثانية ماستر - قانون إداري
+                    </span>
+                </div>
+            </div>
+
+            <a href="#calc" class="cta-btn">
+                <i class="fa-solid fa-calculator"></i>
+                <span>حاسبة معدل السداسي الأول</span>
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+        </section>
+    </div>
+<div id="calcView" hidden>
+<header class="page-header"><a href="#" class="back glass"><i class="fa-solid fa-house"></i> الرئيسية</a>
+<h1>حاسبة معدل السداسي الأول - السنة الثانية ماستر قانون إداري</h1>
+<p class="page-subtitle">أدخل نقاط المقاييس بدقة (بين 0 و 20) لحساب معدلك الفصلي</p></header>
+<!-- حاوية الحاسبة -->
+    <div class="container">
+        <!-- شبكة المقاييس (تُولّد ديناميكياً عبر الجافاسكريبت) -->
+        <div class="subjects-grid" id="subjectsGrid"></div>
+
+        <!-- تنبيه في حال وجود خانة فارغة -->
+        <div class="alert-toast" id="alertToast">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span id="alertMessage">يرجى ملء جميع الخانات قبل حساب المعدل!</span>
+        </div>
+
+        <!-- أزرار الحساب وإعادة التعيين -->
+        <div class="actions-wrapper">
+            <button type="button" class="action-btn btn-calculate" id="calcBtn">
+                <i class="fa-solid fa-calculator"></i>
+                <span>حساب المعدل</span>
+            </button>
+            <button type="button" class="action-btn btn-reset" id="resetBtn">
+                <i class="fa-solid fa-rotate-right"></i>
+                <span>إعادة تعيين</span>
+            </button>
+        </div>
+
+        <!-- قسم النتيجة النهائية -->
+        <section class="result-section glass" id="resultSection">
+            <div class="result-status-badge" id="statusBadge">
+                <i class="fa-solid fa-circle-check" id="statusIcon"></i>
+                <span id="statusText">ناجح</span>
+            </div>
+            <p style="font-weight: 700; color: var(--text-secondary);">المعدل الفصلي للسداسي الأول</p>
+            <p id="cheer" aria-live="polite"></p><div class="final-gpa-number" id="finalGpa">0.00</div>
+
+            <div class="result-details-grid">
+                <div class="detail-box">
+                    <div class="detail-label">إجمالي النقاط (الموزونة)</div>
+                    <div class="detail-val" id="totalWeightedPoints">0.00</div>
+                </div>
+                <div class="detail-box">
+                    <div class="detail-label">إجمالي المعاملات</div>
+                    <div class="detail-val" id="totalCoefficients">15</div>
+                </div>
+                <div class="detail-box">
+                    <div class="detail-label">الحالة النهائية</div>
+                    <div class="detail-val" id="finalStateLabel">-</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    
+</div>
+</main>
+<footer class="footer glass">
+        <div class="contact-section">
+            <p class="contact-title">للتواصل والاستفسار:</p>
+            <div class="social-links">
+                <a href="https://www.facebook.com/20031219k" target="_blank" rel="noopener noreferrer" class="social-item facebook">
+                    <i class="fa-brands fa-facebook"></i>
+                    <span>فيسبوك</span>
+                </a>
+                <a href="https://www.instagram.com/amraoui_sidahmed/" target="_blank" rel="noopener noreferrer" class="social-item instagram">
+                    <i class="fa-brands fa-instagram"></i>
+                    <span>إنستغرام</span>
+                </a>
+                <a href="mailto:s-amraoui@univ-dbkm.dz" class="social-item email">
+                    <i class="fa-solid fa-envelope"></i>
+                    <span dir="ltr">s-amraoui@univ-dbkm.dz</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="copyright">
+            <p>© 2023 حاسبة المعدل - جامعة الجيلالي بونعامة. جميع الحقوق محفوظة.</p>
+            <p>تم التطوير لخدمة طلبة كلية الحقوق والعلوم السياسية</p>
+        </div>
+    </footer>
+
+    
+<script>
+const subjectsData = [
+            { id: 'sub1', name: 'الدعوى التأديبية', coef: 3, twoGrades: true },
+            { id: 'sub2', name: 'الرقابة الإدارية', coef: 3, twoGrades: true },
+            { id: 'sub3', name: 'النظام العام والضبط الإداري', coef: 3, twoGrades: true },
+            { id: 'sub4', name: 'منهجية إعداد مذكرة', coef: 2, twoGrades: true },
+            { id: 'sub5', name: 'المشروع المهني والشخصي', coef: 1, twoGrades: false },
+            { id: 'sub6', name: 'المنازعات الضريبية', coef: 1, twoGrades: false },
+            { id: 'sub7', name: 'السلطة التشريعية', coef: 1, twoGrades: false },
+            { id: 'sub8', name: 'لغة إنجليزية 3', coef: 1, twoGrades: true }
+        ];
+
+        const subjectsGrid = document.getElementById('subjectsGrid');
+        const alertToast = document.getElementById('alertToast');
+        const alertMessage = document.getElementById('alertMessage');
+        const resultSection = document.getElementById('resultSection');
+
+        // ==========================================
+        // 2. بناء بطاقات المقاييس داخل الشبكة
+        // ==========================================
+        function renderSubjects() {
+            subjectsGrid.innerHTML = subjectsData.map(sub => {
+                const evalTypeLabel = sub.twoGrades ? 'نقطتان (TD + COUR)' : 'نقطة واحدة (COUR)';
+                
+                // إنشاء حقل أو حقلين حسب نوع المادة
+                const inputsHTML = sub.twoGrades ? `
+                    <div class="input-group">
+                        <label class="input-label" for="${sub.id}_td">
+                            <span>نقطة الأعمال الموجهة (TD)</span>
+                            <span>/20</span>
+                        </label>
+                        <div class="stepper-control">
+                            <button type="button" class="step-btn" onclick="stepGrade('${sub.id}_td', 0.25)" title="زيادة">+</button>
+                            <input type="number" id="${sub.id}_td" class="grade-input" data-sub="${sub.id}" min="0" max="20" step="0.25" placeholder="أدخل النقطة">
+                            <button type="button" class="step-btn" onclick="stepGrade('${sub.id}_td', -0.25)" title="نقصان">−</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label" for="${sub.id}_cour">
+                            <span>نقطة المحاضرة (COUR)</span>
+                            <span>/20</span>
+                        </label>
+                        <div class="stepper-control">
+                            <button type="button" class="step-btn" onclick="stepGrade('${sub.id}_cour', 0.25)" title="زيادة">+</button>
+                            <input type="number" id="${sub.id}_cour" class="grade-input" data-sub="${sub.id}" min="0" max="20" step="0.25" placeholder="أدخل النقطة">
+                            <button type="button" class="step-btn" onclick="stepGrade('${sub.id}_cour', -0.25)" title="نقصان">−</button>
+                        </div>
+                    </div>
+                ` : `
+                    <div class="input-group">
+                        <label class="input-label" for="${sub.id}_single">
+                            <span>نقطة المقياس</span>
+                            <span>/20</span>
+                        </label>
+                        <div class="stepper-control">
+                            <button type="button" class="step-btn" onclick="stepGrade('${sub.id}_single', 0.25)" title="زيادة">+</button>
+                            <input type="number" id="${sub.id}_single" class="grade-input" data-sub="${sub.id}" min="0" max="20" step="0.25" placeholder="أدخل النقطة">
+                            <button type="button" class="step-btn" onclick="stepGrade('${sub.id}_single', -0.25)" title="نقصان">−</button>
+                        </div>
+                    </div>
+                `;
+
+                return `
+                    <article class="subject-card glass" id="card_${sub.id}">
+                        <div>
+                            <div class="card-header">
+                                <h2 class="subject-name">
+                                    <i class="fa-solid fa-book-open"></i>
+                                    <span>${sub.name}</span>
+                                </h2>
+                                <div class="badges-row">
+                                    <span class="badge badge-coef">المعامل: ${sub.coef}</span>
+                                    <span class="badge badge-type">${evalTypeLabel}</span>
+                                </div>
+                            </div>
+                            <div class="inputs-area">
+                                ${inputsHTML}
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <span>معدل المقياس:</span>
+                            <span class="subject-avg-value" id="avg_${sub.id}">-- / 20</span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            // ربط أحداث الإدخال اليدوي لجميع الحقول
+            document.querySelectorAll('.grade-input').forEach(input => {
+                input.addEventListener('input', () => handleManualInput(input));
+                input.addEventListener('blur', () => clampInputOnBlur(input));
+            });
+        }
+
+        // ==========================================
+        // 3. التحكم في الزيادة والنقصان (+ / -) والتحقق
+        // ==========================================
+        window.stepGrade = function(inputId, delta) {
+            const input = document.getElementById(inputId);
+            let currentVal = parseFloat(input.value);
+            
+            if (isNaN(currentVal)) {
+                currentVal = delta > 0 ? 0 : 0;
+            } else {
+                currentVal = Math.round((currentVal + delta) * 100) / 100;
+            }
+
+            // حصر القيمة بين 0 و 20
+            currentVal = Math.max(0, Math.min(20, currentVal));
+            input.value = currentVal;
+
+            // إزالة التنبيه الأحمر إن وجد وتحديث معدل المادة
+            clearCardError(input.dataset.sub);
+            updateSubjectAverage(input.dataset.sub);
+        };
+
+        // معالجة الإدخال اليدوي المباشر
+        function handleManualInput(input) {
+            clearCardError(input.dataset.sub);
+            let val = parseFloat(input.value);
+            if (!isNaN(val)) {
+                if (val > 20) input.value = 20;
+                if (val < 0) input.value = 0;
+            }
+            updateSubjectAverage(input.dataset.sub);
+        }
+
+        function clampInputOnBlur(input) {
+            if (input.value === '') return;
+            let val = parseFloat(input.value);
+            if (isNaN(val) || val < 0) input.value = 0;
+            else if (val > 20) input.value = 20;
+            updateSubjectAverage(input.dataset.sub);
+        }
+
+        function clearCardError(subId) {
+            const card = document.getElementById(`card_${subId}`);
+            if (card) card.classList.remove('error-highlight');
+            alertToast.style.display = 'none';
+        }
+
+        // ==========================================
+        // 4. حساب معدل كل مادة بشكل فوري وتلقائي
+        // ==========================================
+        function getSubjectAverage(sub) {
+            if (sub.twoGrades) {
+                const tdInput = document.getElementById(`${sub.id}_td`);
+                const courInput = document.getElementById(`${sub.id}_cour`);
+                if (tdInput.value === '' || courInput.value === '') return null;
+                const td = parseFloat(tdInput.value);
+                const cour = parseFloat(courInput.value);
+                if (isNaN(td) || isNaN(cour)) return null;
+                return (td + cour) / 2;
+            } else {
+                const singleInput = document.getElementById(`${sub.id}_single`);
+                if (singleInput.value === '') return null;
+                const grade = parseFloat(singleInput.value);
+                if (isNaN(grade)) return null;
+                return grade;
+            }
+        }
+
+        function updateSubjectAverage(subId) {
+            const sub = subjectsData.find(s => s.id === subId);
+            const avgEl = document.getElementById(`avg_${subId}`);
+            const avg = getSubjectAverage(sub);
+
+            if (avg === null) {
+                avgEl.textContent = '-- / 20';
+                avgEl.style.color = 'var(--primary-color)';
+            } else {
+                avgEl.textContent = `${avg.toFixed(2)} / 20`;
+                avgEl.style.color = avg >= 10 ? 'var(--success-color)' : 'var(--danger-color)';
+            }
+        }
+
+        // ==========================================
+        // 5. حساب المعدل الفصلي النهائي + الاحتفال
+        // ==========================================
+        document.getElementById('calcBtn').addEventListener('click', () => {
+            let totalWeighted = 0;
+            let totalCoefs = 0;
+
+            // التحقق من ملء جميع الخانات أولاً
+            for (const sub of subjectsData) {
+                const avg = getSubjectAverage(sub);
+                if (avg === null) {
+                    // إظهار تنبيه والتمرير إلى البطاقة الناقصة مع إبرازها
+                    const missingCard = document.getElementById(`card_${sub.id}`);
+                    missingCard.classList.add('error-highlight');
+                    
+                    alertMessage.textContent = `يرجى إكمال إدخال نقاط مقياس: "${sub.name}" أولاً!`;
+                    alertToast.style.display = 'flex';
+                    resultSection.style.display = 'none';
+
+                    missingCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+                totalWeighted += avg * sub.coef;
+                totalCoefs += sub.coef;
+            }
+
+            // إخفاء التنبيه إذا كانت جميع الخانات مملوءة
+            alertToast.style.display = 'none';
+
+            const finalGpa = totalWeighted / totalCoefs;
+            const isPass = finalGpa >= 10;
+
+            // تحديث واجهة النتيجة النهائية
+            resultSection.className = 'result-section ' + (isPass ? 'pass' : 'fail');
+            resultSection.style.display = 'block';
+
+            document.getElementById('finalGpa').textContent = finalGpa.toFixed(2);
+            document.getElementById('totalWeightedPoints').textContent = totalWeighted.toFixed(2);
+            document.getElementById('totalCoefficients').textContent = totalCoefs;
+
+            const statusText = document.getElementById('statusText');
+            const statusIcon = document.getElementById('statusIcon');
+            const finalStateLabel = document.getElementById('finalStateLabel');
+
+            celebrate(finalGpa);
+            // التمرير السلس إلى النتيجة
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
+        // ==========================================
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            const confirmed = confirm('هل أنت متأكد من رغبتك في إعادة تعيين جميع النقاط إلى 0؟');
+            if (!confirmed) return;
+
+            document.querySelectorAll('.grade-input').forEach(input => {
+                input.value = 0;
+            });
+
+            subjectsData.forEach(sub => {
+                clearCardError(sub.id);
+                updateSubjectAverage(sub.id);
+            });
+
+            resultSection.style.display = 'none';
+            alertToast.style.display = 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        
+
+const cheers=[
+[16,'ممتاز! 🏆','أداء استثنائي، تعبك أثمر. حافظ على هذا المستوى حتى المذكرة.'],
+[14,'جيد جداً، مبروك! 🌟','نتيجة مشرّفة، وأنت قريب جداً من الامتياز.'],
+[12,'جيد، مبروك النجاح! 🎉','عمل ثابت، وبقليل من الجهد سترتقي أكثر في السداسي القادم.'],
+[10,'ناجح، مبروك! ✅','وصلت إلى بر الأمان. اجعل السداسي القادم فرصة لرفع معدلك.'],
+[9,'قريب جداً 💪','لا يفصلك عن النجاح إلا القليل. ركّز على المقاييس ذات المعامل 3 في الاستدراك.'],
+[0,'لا تستسلم 🌱','هذه النتيجة ليست النهاية. ضع خطة للاستدراك وابدأ بالمقاييس الأعلى معاملاً.']];
+function celebrate(g){
+ const r=Math.round(g*100)/100, pass=g>=10, c=cheers.find(x=>g>=x[0]);
+ resultSection.className='result-section glass '+(pass?'pass':'fail');
+ statusText.textContent=c[1]; cheer.textContent=c[2];
+ statusIcon.className='fa-solid '+(pass?'fa-circle-check':'fa-circle-xmark');
+ finalStateLabel.textContent=pass?'ناجح':'راسب';
+ finalStateLabel.style.color=pass?'var(--success-color)':'var(--danger-color)';
+ finalGpa.classList.remove('pop'); void finalGpa.offsetWidth; finalGpa.classList.add('pop');
+ if(pass && window.confetti && !matchMedia('(prefers-reduced-motion:reduce)').matches){
+  confetti({particleCount:120,spread:85,origin:{y:.65}});
+  if(g>=14) setTimeout(()=>{confetti({particleCount:70,angle:60,origin:{x:0}});confetti({particleCount:70,angle:120,origin:{x:1}})},350);
+ }
+}
+function setTheme(d){document.body.classList.toggle('dark-mode',d);themeToggle.setAttribute('aria-checked',d)}
+let saved=null; try{saved=localStorage.getItem('darkMode')}catch(e){}
+setTheme(saved===null?matchMedia('(prefers-color-scheme:dark)').matches:saved==='true');
+themeToggle.onclick=()=>{const d=!document.body.classList.contains('dark-mode');setTheme(d);try{localStorage.setItem('darkMode',d)}catch(e){}};
+function route(){const c=location.hash==='#calc';document.getElementById('home').hidden=c;calcView.hidden=!c;scrollTo(0,0)}
+addEventListener('hashchange',route);
+addEventListener('pointermove',e=>{const g=e.target.closest('.glass');if(!g)return;const b=g.getBoundingClientRect();g.style.setProperty('--x',e.clientX-b.left+'px');g.style.setProperty('--y',e.clientY-b.top+'px')});
+renderSubjects(); route();
+
+</script>
+</body>
+</html>
